@@ -1,6 +1,9 @@
 # Changes
 
 ## Next
+- Check the refinements given to the type constructors of data families, which
+  were dropped
+  [#1519](https://github.com/ucsd-progsys/liquidhaskell/issues/1519)
 
 - Reject `qualif` annotations whose body is ill-sorted, as in
   `{-@ qualif Bad(v:Int, x:Bool) { v > x } @-}`. Liquid Fixpoint ignored such

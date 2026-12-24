@@ -1352,6 +1352,7 @@ executable unit-neg
                     , T1642A
                     , T1657A
                     , T1657
+                    , T1519
                     , T1659
                     , T1814
                     , T1907
@@ -1798,6 +1799,7 @@ executable unit-pos-3
                     , T2807
                     , T2807_2
                     , T2807NoPrelude
+                    , T1519
                     , T2807_3
                     , T385
                     , T531
