@@ -1354,6 +1354,7 @@ executable unit-neg
                     , T1657
                     , MeasureWildcards
                     , DefineCapture
+                    , T1519
                     , T1659
                     , T1814
                     , T1907
@@ -1802,6 +1803,7 @@ executable unit-pos-3
                     , T2807_2
                     , T2807NoPrelude
                     , DefineCapture
+                    , T1519
                     , T2807_3
                     , T385
                     , T531
