@@ -6,6 +6,9 @@
   module introduces with `define`. In a module importing `Data.Set`, a
   parameter named `empty` was read as the empty set, which could make a wrong
   signature pass, and one named `size` was reported as a malformed alias
+- Several wildcards in a measure equation, as in `third (P _ _ z) = z`, stand for
+  different fields. They shared one name, which made LiquidHaskell believe that
+  the fields were equal, and with `--reflection` accept any signature
 
 - Reject `qualif` annotations whose body is ill-sorted, as in
   `{-@ qualif Bad(v:Int, x:Bool) { v > x } @-}`. Liquid Fixpoint ignored such
