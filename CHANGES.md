@@ -1,6 +1,9 @@
 # Changes
 
 ## Next
+- `--check-var` leaves out the callers of a function that has a signature, as
+  they are not needed to check it. In large modules this could mean checking
+  most of the module
 
 - Reject `qualif` annotations whose body is ill-sorted, as in
   `{-@ qualif Bad(v:Int, x:Bool) { v > x } @-}`. Liquid Fixpoint ignored such
