@@ -1,6 +1,8 @@
 # Changes
 
 ## Next
+- A match on pattern synonyms covered by a `COMPLETE` pragma is reported as not
+  exhaustive instead of making LiquidHaskell crash
 
 - Reject `qualif` annotations whose body is ill-sorted, as in
   `{-@ qualif Bad(v:Int, x:Bool) { v > x } @-}`. Liquid Fixpoint ignored such

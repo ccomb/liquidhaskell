@@ -1352,6 +1352,7 @@ executable unit-neg
                     , T1642A
                     , T1657A
                     , T1657
+                    , CompleteSynonyms
                     , T1659
                     , T1814
                     , T1907
