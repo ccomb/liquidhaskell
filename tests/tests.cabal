@@ -1646,6 +1646,7 @@ executable unit-pos-2
                     , Lit00
                     , Lit02
                     , Lit
+                    , MeasureOfUpdatedField
                     , MeasureWildcards
                     , LocalHole
                     , LocalLazy
