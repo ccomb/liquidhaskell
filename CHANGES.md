@@ -1,6 +1,9 @@
 # Changes
 
 ## Next
+- `[a .. b]` at type `Int`, `<|>` at type `Maybe`, `fromMaybe`, the sized
+  integers of `Data.Int` and `Data.Word`, and `Data.Vector.Unboxed` in
+  `liquid-vector` come with assumed specifications
 
 - Reject `qualif` annotations whose body is ill-sorted, as in
   `{-@ qualif Bad(v:Int, x:Bool) { v > x } @-}`. Liquid Fixpoint ignored such
