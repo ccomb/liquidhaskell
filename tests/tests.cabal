@@ -1350,6 +1350,7 @@ executable unit-neg
                     , T1604
                     , T1613
                     , T1642A
+                    , ShortCircuit
                     , T1657A
                     , T1657
                     , T1659
@@ -1798,6 +1799,7 @@ executable unit-pos-3
                     , T2807
                     , T2807_2
                     , T2807NoPrelude
+                    , ShortCircuit
                     , T2807_3
                     , T385
                     , T531
