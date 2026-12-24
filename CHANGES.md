@@ -15,6 +15,9 @@
 - `x && y` and `x || y` check `y` knowing that `x` is true, or false, as in
   `i < length xs && xs !! i`. Modules using `--reflection` are checked as
   before, since proofs join lemmas with `&&`
+- `--check-var` leaves out the callers of a function that has a signature, as
+  they are not needed to check it. In large modules this could mean checking
+  most of the module
 - `{-@ measure f @-}` for a record field `f` works in modules that have a local
   variable named `f`
 

@@ -1967,6 +1967,7 @@ executable unit-pos-4
                     , Cat
                     , CharLiterals
                     , CheckedNum
+                    , CheckVarCallers
                     , Chunks
                     , Class2
                     , Class
