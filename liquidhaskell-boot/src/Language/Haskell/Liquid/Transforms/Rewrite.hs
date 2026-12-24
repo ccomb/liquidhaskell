@@ -40,7 +40,8 @@ import qualified Data.List as L
 rewriteBinds :: Config -> [CoreBind] -> [CoreBind]
 rewriteBinds cfg
   | simplifyCore cfg
-  = fmap (normalizeTuples
+  = fmap (rewriteBindWith strictWrapperToWorker
+       . normalizeTuples
        . rewriteBindWith undollar
        . tidyTuples
        . rewriteBindWith inlineLoopBreakerTx
@@ -48,7 +49,22 @@ rewriteBinds cfg
        . rewriteBindWith strictifyLazyLets
        . inlineFailCases)
   | otherwise
-  = id
+  = fmap (rewriteBindWith strictWrapperToWorker)
+
+-- | Replaces the wrapper of a data constructor with its worker when the wrapper
+-- does nothing but evaluate the strict fields.
+--
+-- GHC 9.12 builds @data T = C !Int@ through a wrapper @$WC@, which newer
+-- versions of GHC don't have. The logic only knows about the worker, so the
+-- measures of @C@ would be lost on an application of @$WC@. Wrappers that
+-- change the type of the fields (UNPACK, GADTs) are left alone.
+strictWrapperToWorker :: RewriteRule
+strictWrapperToWorker (Var x)
+  | DataConWrapId dc <- idDetails x
+  , let worker = dataConWorkId dc
+  , Ghc.eqType (varType x) (varType worker)
+  = Just (Var worker)
+strictWrapperToWorker _ = Nothing
 
 simplifyCore :: Config -> Bool
 simplifyCore = not . noSimplifyCore

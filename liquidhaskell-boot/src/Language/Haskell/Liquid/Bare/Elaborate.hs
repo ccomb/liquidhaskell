@@ -794,7 +794,7 @@ brelToHsExpr brel = noLocA (HsVar Ghc.noExtField (noLocA (f brel)))
   f F.Lt = lt_RDR
   f F.Ge = ge_RDR
   f F.Le = le_RDR
-  f F.Ne = case Ghc.thRdrNameGuesses False '(/=) of
+  f F.Ne = case Ghc.thRdrNameGuesses '(/=) of
     [] -> impossible Nothing "brelToExpr: Could not find (/=) in GHC"
     [x] -> x
     _ -> impossible Nothing "brelToExpr: Found multiple (/=) in GHC"

@@ -302,6 +302,7 @@ instance ( F.Subable r
   type Variable (RTypeBV v v c tv r) = v
   syms = go
     where
+      deletev :: r -> S.HashSet v -> S.HashSet v
       deletev r0 = case toConcreteReft r0 of
         ConcreteNoReft -> id
         ConcreteReft r -> S.delete (F.reftBind r)

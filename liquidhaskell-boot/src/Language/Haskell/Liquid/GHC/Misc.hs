@@ -795,7 +795,7 @@ elabRnExpr rdr_expr = do
     let { fresh_it = itName uniq (getLocA rdr_expr) }
     ((_qtvs, _dicts, evbs, _), residual)
          <- captureConstraints $
-            simplifyInfer NotTopLevel tclvl NoRestrictions
+            simplifyInfer tclvl NoRestrictions
                           []    {- No sig vars -}
                           [(fresh_it, res_ty)]
                           lie
@@ -956,7 +956,8 @@ data TcWiredIn = TcWiredIn {
 withWiredIn :: TcM a -> TcM a
 withWiredIn m = discardConstraints $ do
   wiredIns <- mkWiredIns
-  snd <$> tcValBinds Ghc.NotTopLevel [] (sigs wiredIns) m
+  (_, _, a) <- tcValBinds Ghc.NotTopLevel [] (sigs wiredIns) m
+  return a
 
  where
   sigs wiredIns = concatMap (\w ->

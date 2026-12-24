@@ -347,11 +347,6 @@ import GHC.Core.Make                  as Ghc
 import GHC.Core.Predicate             as Ghc
     ( getClassPredTys_maybe
     , getClassPredTys
-    , isPredTy
-    , scopedSort
-    , isSimplePredTy
-    , isEqPred
-    , isEqClassPred
     , isClassPred
     , isDictId
     , mkClassPred
@@ -534,7 +529,7 @@ import GHC.Driver.Env                 as Ghc
     ( HscEnv(hsc_NC, hsc_unit_env, hsc_dflags, hsc_plugins, hsc_hooks, hsc_logger)
     , Hsc
     , hscSetFlags, hscUpdateFlags
-    , hsc_HUG, lookupIfaceByModuleHsc
+    , hsc_HUG
     )
 import GHC.Driver.Main                as Ghc
     ( hscDesugar, hscMaybeWriteIface )
@@ -572,7 +567,8 @@ import GHC.Rename.Names               as Ghc
 import GHC.Tc.Errors.Types            as Ghc
     ( mkTcRnUnknownMessage )
 import GHC.Tc.Gen.Bind                as Ghc (tcValBinds)
-import GHC.Tc.Gen.Expr                as Ghc (tcInferRho, tcInferSigma)
+import GHC.Tc.Gen.App                 as Ghc (tcInferSigma)
+import GHC.Tc.Gen.Expr                as Ghc (tcInferRho)
 import GHC.Tc.Solver                  as Ghc
     ( InferMode(NoRestrictions)
     , captureTopConstraints
@@ -776,7 +772,6 @@ import GHC.Types.Name.Reader          as Ghc
     , mkVarUnqual
     , mkUnqual
     , nameRdrName
-    , noUserRdr
     )
 import GHC.Types.SourceError          as Ghc
     ( SourceError
@@ -849,13 +844,9 @@ import GHC.Unit.Finder                as Ghc
     ( FindResult(Found, NoPackage, FoundMultiple, NotFound)
     , findExposedPackageModule
     , findImportedModule
-    , findPluginModule
     )
 import GHC.Unit.Home.ModInfo          as Ghc
-    ( HomeModInfo(hm_iface) )
-import GHC.Unit.Home.Graph            as Ghc (lookupHugByModule)
-import GHC.Unit.Home.PackageTable     as Ghc
-    ( HomePackageTable, lookupHpt )
+    ( HomePackageTable, HomeModInfo(hm_iface), lookupHpt )
 import GHC.Unit.Module                as Ghc
     ( GenWithIsBoot(gwib_isBoot, gwib_mod)
     , IsBootInterface(NotBoot, IsBoot)
@@ -872,23 +863,23 @@ import GHC.Unit.Module                as Ghc
     , unitString
     )
 import GHC.Unit.Module.Deps       as Ghc
-    ( ImportAvails(imp_mods), Usage(UsagePackageModule) )
+    ( ImportAvails(imp_mods), Usage )
 import GHC.Unit.Module.ModIface       as Ghc
-    ( ModIface, ModIface_, IfaceSelfRecomp(mi_sr_usages)
+    ( ModIface, ModIface_
     , pattern ModIface
     , emptyFullModIface, emptyPartialModIface
-    , mi_anns, mi_exports, mi_module, mi_mod_hash, mi_self_recomp_info
-    , mi_decls, mi_simplified_core, mi_mod_info, mi_deps, mi_fixities
+    , mi_anns, mi_exports, mi_module, mi_usages
+    , mi_decls, mi_extra_decls, mi_foreign, mi_deps, mi_fixities
     , mi_warns, mi_defaults, mi_insts, mi_fam_insts, mi_rules, mi_trust
     , mi_trust_pkg, mi_complete_matches, mi_docs, mi_top_env, mi_ext_fields
-    , mi_sig_of, mi_hsc_src, mi_iface_hash, mi_public, mi_abi_hashes
-    , mi_ext_fields, mi_hi_bytes, mi_fix_fn, mi_hash_fn, mi_decl_warn_fn
-    , mi_export_warn_fn
-    , set_mi_decls, set_mi_simplified_core, set_mi_mod_info, set_mi_deps
+    , mi_sig_of, mi_hsc_src, mi_used_th, mi_hpc, mi_src_hash
+    , mi_final_exts, mi_hi_bytes
+    , set_mi_decls, set_mi_extra_decls, set_mi_foreign, set_mi_deps
     , set_mi_exports, set_mi_fixities, set_mi_warns, set_mi_anns
     , set_mi_defaults, set_mi_insts, set_mi_fam_insts, set_mi_rules
     , set_mi_trust, set_mi_trust_pkg, set_mi_complete_matches, set_mi_docs
-    , set_mi_top_env, set_mi_ext_fields, set_mi_self_recomp
+    , set_mi_top_env, set_mi_ext_fields, set_mi_usages, set_mi_used_th
+    , set_mi_hpc, set_mi_src_hash, set_mi_sig_of, set_mi_hsc_src
     )
 import GHC.Unit.Module.Status         as Ghc
     ( HscBackendAction(HscRecomp, hscs_partial_iface, HscUpdate) )

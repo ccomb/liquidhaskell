@@ -1,5 +1,5 @@
-{-@ LIQUID "--expect-error-containing=(A) ox :: GHC.Internal.Types.Int" @-}
-{-@ LIQUID "--expect-error-containing=(B) ox :: GHC.Internal.Types.Bool" @-}
+{-@ LIQUID "--expect-error-containing=(A) ox :: GHC.Types.Int" @-}
+{-@ LIQUID "--expect-error-containing=(B) ox :: GHC.Types.Bool" @-}
 
 module BadDataSelectorTypes where
 

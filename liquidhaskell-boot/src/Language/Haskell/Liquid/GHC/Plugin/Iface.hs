@@ -114,10 +114,7 @@ stageSpec tcg bytes ifaces = do
       usages <- mapM asUsage ifaces
       return $ PendingSpec bytes (payloadId bytes) usages
 
-    asUsage iface =
-      let !mdl = GHC.mi_module iface
-          !fingerprint = GHC.mi_mod_hash iface
-      in pure (GHC.UsagePackageModule mdl fingerprint False)
+    asUsage iface = pure $! GHC.specUsage iface
 
 -- | Add a payload marker to the ModIface, and recompute the hashes.
 rebuildSimpleIface :: GHC.HscEnv -> PayloadMarker -> GHC.ModIface -> IO GHC.ModIface
@@ -131,8 +128,13 @@ rebuildSimpleIface env pmarker iface = do
   where
     partial =
       GHC.set_mi_decls (map snd $ GHC.mi_decls iface) $
-      GHC.set_mi_simplified_core (GHC.mi_simplified_core iface) $
-      GHC.set_mi_mod_info (GHC.mi_mod_info iface) $
+      GHC.set_mi_extra_decls (GHC.mi_extra_decls iface) $
+      GHC.set_mi_foreign (GHC.mi_foreign iface) $
+      GHC.set_mi_sig_of (GHC.mi_sig_of iface) $
+      GHC.set_mi_hsc_src (GHC.mi_hsc_src iface) $
+      GHC.set_mi_src_hash (GHC.mi_src_hash iface) $
+      GHC.set_mi_used_th (GHC.mi_used_th iface) $
+      GHC.set_mi_hpc (GHC.mi_hpc iface) $
       GHC.set_mi_deps (GHC.mi_deps iface) $
       GHC.set_mi_exports (GHC.mi_exports iface) $
       GHC.set_mi_fixities (GHC.mi_fixities iface) $
@@ -147,7 +149,7 @@ rebuildSimpleIface env pmarker iface = do
       GHC.set_mi_docs (GHC.mi_docs iface) $
       GHC.set_mi_top_env (GHC.mi_top_env iface) $
       GHC.set_mi_ext_fields (GHC.mi_ext_fields iface) $
-      GHC.set_mi_self_recomp (GHC.mi_self_recomp_info iface) $
+      GHC.set_mi_usages (GHC.mi_usages iface) $
       GHC.emptyPartialModIface (GHC.mi_module iface)
 
     {- HLINT ignore "Use record patterns" -}
@@ -157,7 +159,7 @@ rebuildSimpleIface env pmarker iface = do
       (GHC.ModIface
         _ _ _ _ _ _ _ _ _ _
         _ _ _ _ _ _ _ _ _ _
-        _ _ _ _ _ _ _ _ _ _) = ()
+        _ _ _ _ _ _ _) = ()
 
     {- HLINT ignore "Evaluate" -}
     -- Compile-time guard to catch changes in the fields that are unused when
@@ -166,16 +168,8 @@ rebuildSimpleIface env pmarker iface = do
     _unused_fields =
        const
          ()
-         ( GHC.mi_sig_of
-         , GHC.mi_hsc_src
-         , GHC.mi_iface_hash
-         , GHC.mi_public
-         , GHC.mi_abi_hashes
-         , GHC.mi_hi_bytes
-         , GHC.mi_fix_fn
-         , GHC.mi_hash_fn
-         , GHC.mi_decl_warn_fn
-         , GHC.mi_export_warn_fn
+         ( GHC.mi_hi_bytes
+         , GHC.mi_final_exts
          )
 
 addPayloadToExtFields :: BS.ByteString -> GHC.ModIface_ phase -> IO (GHC.ModIface_ phase)
@@ -260,8 +254,4 @@ installInterfaceHook env =
 
     addUsages :: [GHC.Usage] -> GHC.ModIface_ phase -> GHC.ModIface_ phase
     addUsages usages iface =
-      let updateSRUsages info =
-            info { GHC.mi_sr_usages = usages ++ GHC.mi_sr_usages info }
-       in GHC.set_mi_self_recomp
-            (updateSRUsages <$> GHC.mi_self_recomp_info iface)
-            iface
+      GHC.set_mi_usages (usages ++ GHC.mi_usages iface) iface

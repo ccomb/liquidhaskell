@@ -1,5 +1,5 @@
 {-@ LIQUID "--expect-error-containing=len ?a" @-}
-{-@ LIQUID "--expect-error-containing=: GHC.Internal.Types.Int | false" @-}
+{-@ LIQUID "--expect-error-containing=: GHC.Types.Int | false" @-}
 
 -- | Tests that pattern matching on newtypes does not
 -- disable subtyping checks.
