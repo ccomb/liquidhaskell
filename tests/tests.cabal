@@ -1647,6 +1647,7 @@ executable unit-pos-2
                     , Lit00
                     , Lit02
                     , Lit
+                    , ListMaybeSpecs
                     , MeasureOfUpdatedField
                     , MeasureWildcards
                     , LocalHole
