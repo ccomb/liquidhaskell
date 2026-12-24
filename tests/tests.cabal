@@ -1642,6 +1642,7 @@ executable unit-pos-2
                     , Lit00
                     , Lit02
                     , Lit
+                    , MeasureNamedLikeLocal
                     , LocalHole
                     , LocalLazy
                     , LocalSpec

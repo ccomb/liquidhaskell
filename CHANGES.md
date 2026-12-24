@@ -1,6 +1,8 @@
 # Changes
 
 ## Next
+- `{-@ measure f @-}` for a record field `f` works in modules that have a local
+  variable named `f`
 
 - Reject `qualif` annotations whose body is ill-sorted, as in
   `{-@ qualif Bad(v:Int, x:Bool) { v > x } @-}`. Liquid Fixpoint ignored such

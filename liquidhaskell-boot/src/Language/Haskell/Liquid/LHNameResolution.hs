@@ -186,6 +186,9 @@ resolveLHNames cfg thisModule localVars impMods globalRdrEnv bareSpec0 dependenc
       let sp0' = sp0
                    { dataDecls  = map resolveDataDeclHeadName (dataDecls  sp0)
                    , newtyDecls = map resolveDataDeclHeadName (newtyDecls sp0)
+                   , hmeas      = HS.map resolveTopLevelVar (hmeas sp0)
+                   , inlines    = HS.map resolveTopLevelVar (inlines sp0)
+                   , reflects   = HS.map resolveTopLevelVar (reflects sp0)
                    }
 
       -- First resolution pass: A generic traversal that resolves names
@@ -280,6 +283,15 @@ resolveLHNames cfg thisModule localVars impMods globalRdrEnv bareSpec0 dependenc
               [e] -> LHNResolved (LHRGHC (GHC.greName e)) s <$ lname
               _   -> lname  -- leave unresolved; normal pass will handle it
           _ -> lname  -- already resolved or not a TyCon name
+
+    -- | Only top-level functions can be lifted to the logic, so 'resolveLHName'
+    -- must not pick a local variable that has the same name.
+    resolveTopLevelVar lname = case val lname of
+        LHNUnresolved ns@(LHVarName _) s
+          | not (isDataCon s)
+          , [e] <- GHC.lookupGRE globalRdrEnv (mkLookupGRE ns s) ->
+            LHNResolved (LHRGHC (GHC.greName e)) s <$ lname
+        _ -> lname  -- leave unresolved; normal pass will handle it
 
     resolveLHName lname =
       case val lname of
