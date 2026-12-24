@@ -202,7 +202,12 @@ thin :: [CoreBind] -> TargetSpec -> [Var] -> DiffCheck
 -- thin cbs sp (Trans vs) = DC (thinWith S.empty cbs vs ) mempty sp
 thin cbs sp vs = DC (filterBinds      cbs vs') mempty sp'
   where
-    vs'        = txClosure (coreDeps cbs) xs (S.fromList vs)
+    vs'        = txClosure deps xs (S.fromList vs)
+    -- The callers of a function matter to infer its type, not to check it
+    -- against its signature.
+    deps
+      | all (`S.member` xs) vs = coreCalls cbs
+      | otherwise              = coreDeps cbs
     sp'        = assumeSpec sigs' sp
     sigs'      = foldr M.delete (M.fromList xts) vs
     xts        = specSigs sp
@@ -214,11 +219,20 @@ thinWith sigs cbs xs = filterBinds cbs calls
     calls    = txClosure cbDeps sigs (S.fromList xs)
     cbDeps   = coreDeps cbs
 
+-- | Both the callees and the callers of each binder.
 coreDeps    :: [CoreBind] -> Deps
 coreDeps bs = mkGraph $ calls ++ calls'
   where
-    calls   = concatMap deps bs
+    calls   = coreCallList bs
     calls'  = [(y, x) | (x, y) <- calls]
+
+-- | The callees of each binder.
+coreCalls :: [CoreBind] -> Deps
+coreCalls = mkGraph . coreCallList
+
+coreCallList :: [CoreBind] -> [(Var, Var)]
+coreCallList bs = concatMap deps bs
+  where
     deps b  = [(x, y) | x <- bindersOf b
                       , y <- freeVars S.empty b
                       , S.member y defVars
