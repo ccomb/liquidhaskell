@@ -1352,6 +1352,7 @@ executable unit-neg
                     , T1642A
                     , T1657A
                     , T1657
+                    , MeasureWildcards
                     , T1659
                     , T1814
                     , T1907
@@ -1642,6 +1643,7 @@ executable unit-pos-2
                     , Lit00
                     , Lit02
                     , Lit
+                    , MeasureWildcards
                     , LocalHole
                     , LocalLazy
                     , LocalSpec

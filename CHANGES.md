@@ -1,6 +1,9 @@
 # Changes
 
 ## Next
+- Several wildcards in a measure equation, as in `third (P _ _ z) = z`, stand for
+  different fields. They shared one name, which made LiquidHaskell believe that
+  the fields were equal, and with `--reflection` accept any signature
 
 - Reject `qualif` annotations whose body is ill-sorted, as in
   `{-@ qualif Bad(v:Int, x:Bool) { v > x } @-}`. Liquid Fixpoint ignored such
