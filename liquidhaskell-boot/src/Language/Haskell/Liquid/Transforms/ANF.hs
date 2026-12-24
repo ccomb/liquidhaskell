@@ -256,6 +256,34 @@ normalize γ (App e1 e2@(Lit _)) | aeKeepBoxedLiterals γ, isIntBox e1
   = do e1' <- normalize γ e1
        return $ App e1' e2
 
+-- The bindings of an argument float above the application, so @b@ in @a && b@
+-- would be checked as if it were always evaluated. We normalize the equivalent
+-- @let y = if a then b else False in a && y@, where @b@ is checked knowing that
+-- @a@ holds, as in @i < length xs && xs !! i > 0@.
+--
+-- Modules that use reflection keep the plain application: they join lemmas with
+-- @&&@, as in @lemma x && lemma y@, and count on what both of them say.
+normalize γ (App e1 b)
+  | not (UX.reflection (aeCfg γ))
+  , App op a <- untick e1
+  , Var f    <- untick op
+  , Just (ifFalse, ifTrue) <- branches (qualifiedNameSymbol (getName f))
+  , not (isPlainTest b)
+  = do a'  <- normalizeName γ a
+       b'  <- stitch γ b
+       x   <- lift $ freshNormalVar γ boolTy
+       y   <- lift $ freshNormalVar γ boolTy
+       add [ NonRec y $ Case a' x boolTy
+               [ Alt (DataAlt falseDataCon) [] (fromMaybe b' ifFalse)
+               , Alt (DataAlt trueDataCon)  [] (fromMaybe b' ifTrue)
+               ]
+           ]
+       return $ App (App op a') (Var y)
+  where
+    branches "GHC.Classes.&&" = Just (Just (Var falseDataConId), Nothing)
+    branches "GHC.Classes.||" = Just (Nothing, Just (Var trueDataConId))
+    branches _                = Nothing
+
 normalize γ (App e1 e2)
   = do e1' <- normalize γ e1
        n2  <- normalizeName γ e2
@@ -267,6 +295,21 @@ normalize γ (Tick tt e)
 
 normalize _ (Coercion c)
   = return $ Coercion c
+
+-- | Whether a test only applies constructors, comparisons, boolean operators and
+-- arithmetic, which have no precondition and an exact meaning in the logic.
+isPlainTest :: CoreExpr -> Bool
+isPlainTest e = case untick e of
+  Var _      -> True
+  Lit _      -> True
+  Type _     -> True
+  Coercion _ -> True
+  App{} | (Var f, args, _) <- collectArgsTicks (const True) e
+             -> isPlain f && all isPlainTest args
+  _          -> False
+  where
+    isPlain f = isDataConId f || maybe False inPlainModule (nameModule_maybe (getName f))
+    inPlainModule m = moduleNameString (moduleName m) `elem` ["GHC.Classes", "GHC.Internal.Num"]
 
 isIntBox :: CoreExpr -> Bool
 isIntBox (Var box)        = box == dataConWorkId intDataCon
