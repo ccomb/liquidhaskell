@@ -1353,6 +1353,7 @@ executable unit-neg
                     , ShortCircuit
                     , T1657A
                     , T1657
+                    , CompleteSynonyms
                     , MeasureWildcards
                     , DefineCapture
                     , T1519
