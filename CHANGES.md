@@ -2,6 +2,11 @@
 
 ## Next
 
+- Variables of specs are no longer mistaken for the functions that an imported
+  module introduces with `define`. In a module importing `Data.Set`, a
+  parameter named `empty` was read as the empty set, which could make a wrong
+  signature pass, and one named `size` was reported as a malformed alias
+
 - Reject `qualif` annotations whose body is ill-sorted, as in
   `{-@ qualif Bad(v:Int, x:Bool) { v > x } @-}`. Liquid Fixpoint ignored such
   qualifiers without any warning. Qualifiers with sort variables in their
