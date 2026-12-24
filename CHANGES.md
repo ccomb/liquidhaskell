@@ -18,6 +18,8 @@
 - `--check-var` leaves out the callers of a function that has a signature, as
   they are not needed to check it. In large modules this could mean checking
   most of the module
+- A match on pattern synonyms covered by a `COMPLETE` pragma is reported as not
+  exhaustive instead of making LiquidHaskell crash
 - `{-@ measure f @-}` for a record field `f` works in modules that have a local
   variable named `f`
 
