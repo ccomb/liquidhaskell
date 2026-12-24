@@ -20,6 +20,9 @@
   most of the module
 - A match on pattern synonyms covered by a `COMPLETE` pragma is reported as not
   exhaustive instead of making LiquidHaskell crash
+- `[a .. b]` at type `Int`, `<|>` at type `Maybe`, `fromMaybe`, the sized
+  integers of `Data.Int` and `Data.Word`, and `Data.Vector.Unboxed` in
+  `liquid-vector` come with assumed specifications
 - `{-@ measure f @-}` for a record field `f` works in modules that have a local
   variable named `f`
 
